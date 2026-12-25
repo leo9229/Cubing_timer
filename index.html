@@ -11,12 +11,16 @@
 <meta name="theme-color" content="#111318">
 <title>Twist — Cube Timer</title>
 <style>
-:root{color-scheme:dark;--bg:#111318;--panel:#191c23;--panel2:#20242d;--text:#f2f4f8;--muted:#9299a8;--accent:#a7f3d0;--line:#2b303b;--red:#ff7777}
+:root{color-scheme:dark;--bg:#111318;--panel:#191c23;--panel2:#20242d;--text:#f2f4f8;--muted:#9299a8;--accent:#a7f3d0;--line:#2b303b;--red:#ff7777;--on:#10231c}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f6f8;--panel:#fff;--panel2:#e6eaf0;--text:#171a21;--muted:#5d6577;--accent:#087f5b;--line:#d5dae3;--red:#d62828;--on:#fff}
+:root[data-theme=oled]{--bg:#000;--panel:#0c0c0c;--panel2:#1c1c1c;--line:#262626;--accent:#4ade80}
+:root[data-theme=ocean]{--bg:#071c2c;--panel:#0d2a40;--panel2:#153a55;--line:#1f4b6b;--muted:#8fb3cc;--accent:#5ee7ff}
+:root[data-theme=violet]{--bg:#181026;--panel:#231838;--panel2:#31224d;--line:#44306a;--muted:#b0a1cc;--accent:#d8b4fe}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
 button,select{font:inherit;color:inherit}button{cursor:pointer;border:0}button,select{touch-action:manipulation}
 .app{max-width:1100px;margin:auto;padding:26px 28px 50px}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:44px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.04em;font-size:21px}.logo{width:34px;height:34px;border-radius:11px;background:var(--accent);color:#10231c;display:grid;place-items:center;font-weight:900}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.04em;font-size:21px}.logo{width:34px;height:34px;border-radius:11px;background:var(--accent);color:var(--on);display:grid;place-items:center;font-weight:900}
 nav{display:flex;gap:7px;background:var(--panel);padding:5px;border:1px solid var(--line);border-radius:13px}
 nav button,.ghost{background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;font-size:14px}
 nav button.active{background:var(--panel2);color:var(--text)}
@@ -28,7 +32,7 @@ select{background:var(--panel);border:1px solid var(--line);border-radius:10px;p
 .timer{font-size:clamp(76px,15vw,150px);font-weight:650;letter-spacing:-.075em;font-variant-numeric:tabular-nums;line-height:1;user-select:none;transition:color .12s}
 .timer.holding{color:var(--red)}.timer.ready{color:var(--accent)}.timer.running{color:var(--text)}.hint{position:absolute;bottom:22px;color:var(--muted);font-size:13px}
 .actions{display:flex;justify-content:center;gap:10px;margin-top:8px}
-.primary{background:var(--accent);color:#10231c;padding:11px 18px;border-radius:11px;font-weight:700}
+.primary{background:var(--accent);color:var(--on);padding:11px 18px;border-radius:11px;font-weight:700}
 .secondary{background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:11px;color:var(--text)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:560px;margin:36px auto 0}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 17px}
@@ -39,6 +43,25 @@ select{background:var(--panel);border:1px solid var(--line);border-radius:10px;p
 .empty-state{padding:34px;text-align:center;color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px}
 @media(max-width:600px){.app{padding:18px 16px 35px}header{margin-bottom:32px;align-items:flex-start;flex-direction:column}nav{width:100%}nav button{flex:1}.timer-wrap{min-height:270px}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:18px}}
+#board{position:relative}
+.widget{position:absolute;overflow:hidden;container-type:size}
+.widget .scramble{height:100%;min-height:0;margin:0;overflow:auto;align-content:safe center;font-size:clamp(14px,3.4cqw,34px)}
+.widget .timer-wrap{height:100%;min-height:0}
+.widget .timer{font-size:min(27cqw,55cqh)}
+.widget .actions{margin:0;height:100%;align-items:center;flex-wrap:wrap}
+.widget .stats{margin:0;max-width:none;height:100%}
+.widget .stat{display:flex;flex-direction:column;justify-content:center;overflow:hidden;min-width:0}
+.widget .stat strong{font-size:clamp(15px,min(6cqw,30cqh),48px)}
+.times{height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-variant-numeric:tabular-nums}
+.times div{display:grid;grid-template-columns:3em 1fr 1fr;padding:6px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.times div:first-child{position:sticky;top:0;background:var(--panel);color:var(--muted);font-size:12px}
+.grip{display:none;position:absolute;right:0;bottom:0;width:44px;height:44px;background:linear-gradient(135deg,transparent 50%,var(--accent) 50%)}
+.edit .widget{outline:2px dashed var(--accent);outline-offset:-2px;touch-action:none;cursor:move;user-select:none;-webkit-user-select:none}
+.edit .widget>:not(.grip){pointer-events:none}
+.edit .grip{display:block;touch-action:none;cursor:nwse-resize}
+#doneEdit{display:none}.edit #doneEdit{display:inline-block}
+.row{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.row input{width:22px;height:22px;accent-color:var(--accent)}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 </style>
 </head>
@@ -50,6 +73,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 </header>
 <div id="timerView">
   <div class="toolbar">
+    <button class="primary" id="doneEdit">Gotowe ✓</button>
     <select id="event" aria-label="Wybierz kostkę">
       <option value="333">3×3×3</option><option value="222">2×2×2</option><option value="444">4×4×4</option>
       <option value="555">5×5×5</option><option value="666">6×6×6</option><option value="777">7×7×7</option>
@@ -83,6 +107,9 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
     <label for="holdTime">Czas przytrzymania przed startem</label>
     <select id="holdTime"><option value="0">Bez czekania</option><option value="300">0,3 s</option><option value="550">0,55 s</option><option value="1000">1 s</option><option value="2000">2 s</option><option value="3000">3 s</option></select>
   </div>
+  <div class="row"><label for="theme">Motyw</label><select id="theme"><option value="night">Noc</option><option value="light">Jasny</option><option value="oled">Czarny OLED</option><option value="ocean">Ocean</option><option value="violet">Fiolet</option></select></div>
+  <label class="row">Lista czasów<input type="checkbox" data-show="list"></label><label class="row">Scramble<input type="checkbox" data-show="scramble"></label><label class="row">Statystyki<input type="checkbox" data-show="stats"></label><label class="row">Przyciski +2, DNF, reset<input type="checkbox" data-show="actions"></label>
+  <div class="row"><button class="primary" id="editLayout">Edytuj układ</button><button class="secondary" id="resetLayout">Przywróć domyślny układ</button></div>
 </section>
 <footer>Twist Timer · czasy i historia są zapisywane lokalnie w tej przeglądarce</footer>
 </div>
@@ -146,6 +173,7 @@ function renderStats(){
 }
 function save(){try{localStorage.setItem("twist-solves",JSON.stringify(solves))}catch{}}
 function renderHistory(){
+ renderList();
  const h=$("history");if(!solves.length){h.innerHTML='<div class="empty-state">Brak ułożeń. Pierwszy wynik pojawi się tutaj.</div>';return}
  h.innerHTML='<table class="solve-list"><thead><tr><th>#</th><th>Czas</th><th>Scramble</th></tr></thead><tbody>'+solves.map((s,i)=>`<tr><td>${solves.length-i}</td><td>${s.dnf?"DNF":format(s.ms+(s.plusTwo?2000:0))+(s.plusTwo?"+":"")}</td><td style="color:var(--muted);font-size:12px">${s.scramble}</td></tr>`).join("")+'</tbody></table>';
 }
@@ -172,7 +200,7 @@ function cancelHold(){
 }
 function releaseStart(){if(state==="ready")start();else cancelHold()}
 document.addEventListener("keydown",e=>{
- if($("timerView").style.display==="none")return;
+ if($("timerView").style.display==="none"||document.body.classList.contains("edit"))return;
  if(e.code==="Space"&&!e.repeat&&!e.target.matches("button,select")){e.preventDefault();if(state==="running")stop();else pressStart();}
  if(e.key.toLowerCase()==="r"&&state==="idle")reset();
 });
@@ -182,7 +210,7 @@ document.addEventListener("keyup",e=>{if(e.code==="Space"){e.preventDefault();re
 const timerSurface=$("timer-wrap");
 let activePointer=null;
 timerSurface.addEventListener("pointerdown",e=>{
-  if(e.pointerType==="mouse" && e.button!==0)return;
+  if(document.body.classList.contains("edit")||(e.pointerType==="mouse" && e.button!==0))return;
   if(activePointer!==null)return;
   e.preventDefault();
   activePointer=e.pointerId;
@@ -209,17 +237,88 @@ function reset(){cancelAnimationFrame(raf);cancelAnimationFrame(holdRaf);state="
 $("resetBtn").onclick=reset;$("newScramble").onclick=generate;$("event").onchange=generate;
 $("plusTwo").onclick=()=>{if(solves.length){solves[0].plusTwo=!solves[0].plusTwo;save();renderStats();renderHistory();}};
 $("dnfBtn").onclick=()=>{if(solves.length){solves[0].dnf=!solves[0].dnf;save();renderStats();renderHistory();}};
-function show(view){
+function openView(view){
   abortPress();
   $("timerView").style.display=view==="timer"?"block":"none";
   for(const v of ["solves","settings"])$(v+"View").classList.toggle("show",v===view);
   for(const v of ["timer","solves","settings"])$(v+"Tab").classList.toggle("active",v===view);
   if(view==="solves")renderHistory();
 }
-for(const v of ["timer","solves","settings"])$(v+"Tab").onclick=()=>show(v);
+for(const v of ["timer","solves","settings"])$(v+"Tab").onclick=()=>openView(v);
 $("holdTime").value=String(holdMs);
 $("holdTime").onchange=()=>{holdMs=+$("holdTime").value;try{localStorage.setItem("twist-hold",holdMs)}catch{}};
 $("clearHistory").onclick=()=>{if(confirm("Usunąć całą historię ułożeń?")){solves=[];save();renderStats();renderHistory()}};
+// ── Widgety, motywy, lista czasów ──
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const show=Object.assign({list:false,scramble:true,stats:true,actions:true,timer:true},load("twist-show",{}));
+let layout=load("twist-layout",null);
+// x, w w procentach szerokości; y, h w pikselach
+function defaults(){
+  const side=show.list&&innerWidth>=600;
+  return {scramble:[0,0,100,120],timer:[0,130,side?70:100,320],list:side?[72,130,28,320]:[0,650,100,260],actions:[0,460,100,60],stats:[0,530,100,100]};
+}
+const widgets={};
+const board=document.createElement("div");board.id="board";$("timerView").append(board);
+const list=document.createElement("div");list.className="times";
+for(const [k,node] of Object.entries({scramble:$("scramble"),timer:timerSurface,list,actions:document.querySelector(".actions"),stats:document.querySelector(".stats")})){
+  const w=document.createElement("div");w.className="widget";
+  const grip=document.createElement("div");grip.className="grip";
+  w.append(node,grip);board.append(w);widgets[k]=w;
+  let drag=null;
+  w.addEventListener("pointerdown",e=>{
+    if(!document.body.classList.contains("edit")||drag)return;
+    e.preventDefault();w.setPointerCapture(e.pointerId);
+    layout=layout||defaults();
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,size:e.target===grip,r:[...layout[k]]};
+    board.append(w);
+  });
+  w.addEventListener("pointermove",e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const dx=Math.round((e.clientX-drag.x)/board.clientWidth*50)*2,dy=Math.round((e.clientY-drag.y)/10)*10,[x,y,wd,h]=drag.r;
+    const clamp=(v,a,b)=>Math.min(Math.max(v,a),b);
+    layout[k]=drag.size?[x,y,clamp(wd+dx,20,100-x),clamp(h+dy,60,900)]:[clamp(x+dx,0,100-wd),clamp(y+dy,0,1600),wd,h];
+    place();
+  });
+  const end=()=>{if(drag){drag=null;store("twist-layout",layout)}};
+  w.addEventListener("pointerup",end);w.addEventListener("pointercancel",end);
+}
+function place(){
+  const l=Object.assign(defaults(),layout);let bottom=0;
+  for(const k in widgets){
+    const [x,y,w,h]=l[k],st=widgets[k].style;
+    st.display=show[k]?"block":"none";st.left=x+"%";st.top=y+"px";st.width=w+"%";st.height=h+"px";
+    if(show[k])bottom=Math.max(bottom,y+h);
+  }
+  board.style.height=bottom+"px";
+}
+function renderList(){
+  const val=s=>s.dnf?Infinity:s.ms+(s.plusTwo?2000:0),txt=v=>isFinite(v)?format(v):"DNF";
+  const ao5=i=>{if(i+5>solves.length)return "—";const a=solves.slice(i,i+5).map(val).sort((a,b)=>a-b).slice(1,4);return txt((a[0]+a[1]+a[2])/3)};
+  list.innerHTML="<div><span>#</span><span>Czas</span><span>ao5</span></div>"+solves.map((s,i)=>`<div><span>${solves.length-i}</span><span>${txt(val(s))}${s.plusTwo&&!s.dnf?"+":""}</span><span>${ao5(i)}</span></div>`).join("");
+}
+function setTheme(t){
+  document.documentElement.dataset.theme=t;$("theme").value=t;
+  document.querySelector("meta[name=theme-color]").content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+}
+setTheme(load("twist-theme","night"));
+$("theme").onchange=()=>{setTheme($("theme").value);store("twist-theme",$("theme").value)};
+document.querySelectorAll("[data-show]").forEach(c=>{
+  c.checked=show[c.dataset.show];
+  c.onchange=()=>{
+    show[c.dataset.show]=c.checked;store("twist-show",show);
+    // przy włączeniu listy robimy dla niej miejsce obok timera
+    if(c.dataset.show==="list"&&layout){const d=defaults();layout.timer=d.timer;layout.list=d.list;store("twist-layout",layout)}
+    place();
+  };
+});
+const setEdit=on=>document.body.classList.toggle("edit",on);
+$("editLayout").onclick=()=>{$("timerTab").click();reset();setEdit(true)};
+$("doneEdit").onclick=()=>setEdit(false);
+$("resetLayout").onclick=()=>{layout=null;try{localStorage.removeItem("twist-layout")}catch{};place()};
+for(const t of ["solvesTab","settingsTab"])$(t).addEventListener("click",()=>setEdit(false));
+addEventListener("resize",place);
+place();
 try{solves=JSON.parse(localStorage.getItem("twist-solves")||"[]")}catch{solves=[]}
 renderStats();renderHistory();generate();
 </script>
