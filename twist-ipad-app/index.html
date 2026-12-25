@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Twist">
+<meta name="theme-color" content="#111318">
+<title>Twist — Cube Timer</title>
+<style>
+:root{color-scheme:dark;--bg:#111318;--panel:#191c23;--panel2:#20242d;--text:#f2f4f8;--muted:#9299a8;--accent:#a7f3d0;--line:#2b303b;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,select{font:inherit;color:inherit}button{cursor:pointer;border:0}button,select{touch-action:manipulation}
+.app{max-width:1100px;margin:auto;padding:26px 28px 50px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:44px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.04em;font-size:21px}.logo{width:34px;height:34px;border-radius:11px;background:var(--accent);color:#10231c;display:grid;place-items:center;font-weight:900}
+nav{display:flex;gap:7px;background:var(--panel);padding:5px;border:1px solid var(--line);border-radius:13px}
+nav button,.ghost{background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;font-size:14px}
+nav button.active{background:var(--panel2);color:var(--text)}
+.toolbar{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 35px 10px 13px;outline:none}
+.scramble{min-height:70px;max-width:850px;margin:0 auto 30px;text-align:center;font-size:clamp(17px,2.4vw,25px);line-height:1.75;letter-spacing:.025em;font-weight:600;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 9px}
+.scramble .empty{color:var(--muted);font-size:15px;font-weight:400}
+.timer-wrap{min-height:310px;display:grid;place-items:center;position:relative;touch-action:none; -webkit-tap-highlight-color:transparent; user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.timer{font-size:clamp(76px,15vw,150px);font-weight:650;letter-spacing:-.075em;font-variant-numeric:tabular-nums;line-height:1;user-select:none;transition:color .12s}
+.timer.holding{color:var(--red)}.timer.ready{color:var(--accent)}.timer.running{color:var(--text)}.hint{position:absolute;bottom:22px;color:var(--muted);font-size:13px}
+.actions{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.primary{background:var(--accent);color:#10231c;padding:11px 18px;border-radius:11px;font-weight:700}
+.secondary{background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:11px;color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:560px;margin:36px auto 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 17px}
+.stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.stat strong{font-size:22px;font-variant-numeric:tabular-nums}
+.panel{display:none;margin-top:32px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.panel.show{display:block}.panel-head{padding:18px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.panel-head h2{margin:0;font-size:17px}.solve-list{width:100%;border-collapse:collapse}.solve-list th,.solve-list td{text-align:left;padding:12px 20px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.solve-list th{font-size:12px;color:var(--muted);font-weight:500}.solve-list tr:last-child td{border-bottom:0}.solve-list td:first-child{color:var(--muted);width:60px}
+.empty-state{padding:34px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px}
+@media(max-width:600px){.app{padding:18px 16px 35px}header{margin-bottom:32px;align-items:flex-start;flex-direction:column}nav{width:100%}nav button{flex:1}.timer-wrap{min-height:270px}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:18px}}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo">T</div> twist<span style="color:var(--muted);font-weight:450"> / cube timer</span></div>
+  <nav><button class="active" id="timerTab">Timer</button><button id="solvesTab">Ułożenia</button><button id="settingsTab">Ustawienia</button></nav>
+</header>
+<div id="timerView">
+  <div class="toolbar">
+    <select id="event" aria-label="Wybierz kostkę">
+      <option value="333">3×3×3</option><option value="222">2×2×2</option><option value="444">4×4×4</option>
+      <option value="555">5×5×5</option><option value="666">6×6×6</option><option value="777">7×7×7</option>
+      <option value="pyram">Pyraminx</option><option value="skewb">Skewb</option><option value="clock">Clock</option>
+    </select>
+    <button class="secondary" id="newScramble">Nowy scramble ↻</button>
+  </div>
+  <div class="scramble" id="scramble"><span class="empty">Generuję scramble…</span></div>
+  <div class="timer-wrap" id="timer-wrap">
+    <div class="timer" id="display">0.00</div>
+    <div class="hint" id="hint">Przytrzymaj, puść po zielonym · Spacja</div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="resetBtn">Resetuj timer</button>
+    <button class="secondary" id="plusTwo">+2</button>
+    <button class="secondary" id="dnfBtn">DNF</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><small>Ostatnie ułożenie</small><strong id="last">—</strong></div>
+    <div class="stat"><small>Średnia ao5</small><strong id="ao5">—</strong></div>
+    <div class="stat"><small>Średnia ao12</small><strong id="ao12">—</strong></div>
+  </div>
+</div>
+<section class="panel" id="solvesView">
+  <div class="panel-head"><h2>Historia ułożeń</h2><button class="ghost" id="clearHistory">Wyczyść historię</button></div>
+  <div id="history"></div>
+</section>
+<section class="panel" id="settingsView">
+  <div class="panel-head"><h2>Ustawienia</h2></div>
+  <div style="padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <label for="holdTime">Czas przytrzymania przed startem</label>
+    <select id="holdTime"><option value="0">Bez czekania</option><option value="300">0,3 s</option><option value="550">0,55 s</option><option value="1000">1 s</option><option value="2000">2 s</option><option value="3000">3 s</option></select>
+  </div>
+</section>
+<footer>Twist Timer · czasy i historia są zapisywane lokalnie w tej przeglądarce</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const IDLE_HINT="Przytrzymaj, puść po zielonym · Spacja";
+let holdMs=300;
+try{const v=localStorage.getItem("twist-hold");if(v!==null&&["0","300","550","1000","2000","3000"].includes(v))holdMs=+v}catch{}
+let scrambleLib=null, event="333", state="idle", startAt=0, raf=0, holdRaf=0, holdAt=0, plusTwo=false, dnf=false, solves=[], currentScramble="", solveScramble="", request=0;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// Zapas na wypadek braku cubing.js: losowe ruchy w notacji WCA.
+function randomMoves(faces,n,suffixes){
+  const axis={R:0,L:0,U:1,D:1,F:2,B:2},out=[];let used=[],last=-1;
+  while(out.length<n){
+    const f=pick(faces),a=axis[f.replace(/[3w]/g,"")];
+    if(a===last&&used.includes(f))continue;
+    if(a!==last){used=[];last=a}
+    used.push(f);out.push(f+pick(suffixes));
+  }
+  return out;
+}
+function fallbackScramble(ev){
+  const turns=["","'","2"],corner=["","'"];
+  if(ev==="clock"){
+    const set=pins=>pins.split(" ").map(p=>{const v=Math.floor(Math.random()*12)-5;return p+Math.abs(v)+(v<0?"-":"+")});
+    return [...set("UR DR DL UL U R D L ALL"),"y2",...set("U R D L ALL")].join(" ");
+  }
+  if(ev==="pyram")return [...randomMoves(["R","L","U","B"],11,corner),...["l","r","b","u"].map(t=>{const x=pick(["","'",null]);return x===null?"":t+x}).filter(Boolean)].join(" ");
+  if(ev==="skewb")return randomMoves(["R","L","U","B"],11,corner).join(" ");
+  if(ev==="222")return randomMoves(["R","U","F"],11,turns).join(" ");
+  const all="R L U D F B".split(" "),w4="Rw Uw Fw".split(" "),w5="Rw Lw Uw Dw Fw Bw".split(" ");
+  const sets={"333":[all,20],"444":[[...all,...w4],44],"555":[[...all,...w5],60],"666":[[...all,...w5,"3Rw","3Uw","3Fw"],80],"777":[[...all,...w5,"3Rw","3Lw","3Uw","3Dw","3Fw","3Bw"],100]};
+  return randomMoves(sets[ev][0],sets[ev][1],turns).join(" ");
+}
+async function generate(){
+  event=$("event").value;
+  const ev=event,id=++request;
+  currentScramble="";
+  $("scramble").innerHTML='<span class="empty">Generuję scramble…</span>';
+  let text,backup=false,timeout;
+  try{
+    const work=(async()=>{
+      scrambleLib=scrambleLib||await import("https://cdn.cubing.net/v0/js/cubing/scramble");
+      return (await scrambleLib.randomScrambleForEvent(ev)).toString();
+    })();
+    text=await Promise.race([work,new Promise((_,no)=>{timeout=setTimeout(()=>no(new Error("timeout")),20000)})]);
+  }catch(e){console.warn("cubing.js:",e);text=fallbackScramble(ev);backup=true;}
+  clearTimeout(timeout);
+  if(id!==request)return; // w międzyczasie zmieniono kostkę lub scramble
+  currentScramble=text;
+  $("scramble").textContent=text;
+  if(backup)$("scramble").insertAdjacentHTML("beforeend",'<span class="empty" style="width:100%">Scramble zapasowy (losowe ruchy) – cubing.js niedostępne</span>');
+}
+function format(ms){return (ms/1000).toFixed(2)}
+function current(){return dnf?"DNF":format(performance.now()-startAt)+(plusTwo?"+":"")}
+function renderStats(){
+ const valid=solves.filter(s=>!s.dnf).map(s=>s.ms+(s.plusTwo?2000:0));
+ $("last").textContent=solves.length?(solves[0].dnf?"DNF":format(solves[0].ms+(solves[0].plusTwo?2000:0))+(solves[0].plusTwo?"+":"")):"—";
+ const avg=n=>{if(solves.length<n)return "—";let a=solves.slice(0,n).map(s=>s.dnf?Infinity:s.ms+(s.plusTwo?2000:0)).sort((a,b)=>a-b);a=a.slice(1,-1);return a.some(x=>!isFinite(x))?"DNF":format(a.reduce((x,y)=>x+y,0)/a.length)};
+ $("ao5").textContent=avg(5);$("ao12").textContent=avg(12);
+}
+function save(){try{localStorage.setItem("twist-solves",JSON.stringify(solves))}catch{}}
+function renderHistory(){
+ const h=$("history");if(!solves.length){h.innerHTML='<div class="empty-state">Brak ułożeń. Pierwszy wynik pojawi się tutaj.</div>';return}
+ h.innerHTML='<table class="solve-list"><thead><tr><th>#</th><th>Czas</th><th>Scramble</th></tr></thead><tbody>'+solves.map((s,i)=>`<tr><td>${solves.length-i}</td><td>${s.dnf?"DNF":format(s.ms+(s.plusTwo?2000:0))+(s.plusTwo?"+":"")}</td><td style="color:var(--muted);font-size:12px">${s.scramble}</td></tr>`).join("")+'</tbody></table>';
+}
+function finish(){
+ cancelAnimationFrame(raf);state="idle";const ms=performance.now()-startAt;
+ solves.unshift({ms,scramble:solveScramble,plusTwo,dnf});solves=solves.slice(0,500);save();renderStats();renderHistory();
+ $("display").textContent=dnf?"DNF":format(ms)+(plusTwo?"+":"");$("display").className="timer";$("hint").textContent=IDLE_HINT;
+ plusTwo=false;dnf=false;generate();
+}
+function tick(){if(state!=="running")return;$("display").textContent=format(performance.now()-startAt);raf=requestAnimationFrame(tick)}
+function start(){state="running";solveScramble=currentScramble||"—";startAt=performance.now();$("display").className="timer running";$("hint").textContent="Dotknij obszaru timera, aby zatrzymać";tick()}
+function stop(){if(state!=="running")return;finish()}
+function holdTick(){
+  if(state!=="holding")return;
+  const left=holdMs-(performance.now()-holdAt);
+  if(left<=0){state="ready";$("display").className="timer ready";$("hint").textContent="Puść, aby wystartować";return;}
+  $("hint").textContent=left>1000?`Trzymaj jeszcze ${Math.ceil(left/1000)} s…`:"Trzymaj…";
+  holdRaf=requestAnimationFrame(holdTick);
+}
+function pressStart(){if(state!=="idle")return;state="holding";holdAt=performance.now();$("display").textContent="0.00";$("display").className="timer holding";holdTick()}
+function cancelHold(){
+  if(state!=="holding"&&state!=="ready")return;
+  cancelAnimationFrame(holdRaf);state="idle";$("display").className="timer";$("hint").textContent=IDLE_HINT;
+}
+function releaseStart(){if(state==="ready")start();else cancelHold()}
+document.addEventListener("keydown",e=>{
+ if($("timerView").style.display==="none")return;
+ if(e.code==="Space"&&!e.repeat&&!e.target.matches("button,select")){e.preventDefault();if(state==="running")stop();else pressStart();}
+ if(e.key.toLowerCase()==="r"&&state==="idle")reset();
+});
+document.addEventListener("keyup",e=>{if(e.code==="Space"){e.preventDefault();releaseStart()}});
+// Jedna ścieżka zdarzeń zapobiega podwójnemu uruchamianiu na iPadOS
+// (Safari emituje zarówno zdarzenia dotykowe, jak i wskaźnika).
+const timerSurface=$("timer-wrap");
+let activePointer=null;
+timerSurface.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="mouse" && e.button!==0)return;
+  if(activePointer!==null)return;
+  e.preventDefault();
+  activePointer=e.pointerId;
+  try{timerSurface.setPointerCapture(e.pointerId)}catch{}
+  if(state==="running") stop();
+  else pressStart();
+});
+function endPointer(e){
+  if(e.pointerId!==activePointer)return;
+  activePointer=null;
+  releaseStart();
+}
+// Przerwany dotyk (gest systemowy, utrata okna) nigdy nie uruchamia timera.
+function abortPress(){activePointer=null;cancelHold()}
+timerSurface.addEventListener("pointerup",endPointer);
+timerSurface.addEventListener("pointercancel",e=>{if(e.pointerId===activePointer)abortPress()});
+timerSurface.addEventListener("lostpointercapture",e=>{if(e.pointerId===activePointer)abortPress()});
+// Safari na iPadzie: bez przewijania, lupy i menu podczas przytrzymania.
+["touchstart","touchmove","touchend"].forEach(t=>timerSurface.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+timerSurface.addEventListener("contextmenu",e=>e.preventDefault());
+window.addEventListener("blur",abortPress);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)abortPress()});
+function reset(){cancelAnimationFrame(raf);cancelAnimationFrame(holdRaf);state="idle";plusTwo=false;dnf=false;$("display").textContent="0.00";$("display").className="timer";$("hint").textContent=IDLE_HINT;}
+$("resetBtn").onclick=reset;$("newScramble").onclick=generate;$("event").onchange=generate;
+$("plusTwo").onclick=()=>{if(solves.length){solves[0].plusTwo=!solves[0].plusTwo;save();renderStats();renderHistory();}};
+$("dnfBtn").onclick=()=>{if(solves.length){solves[0].dnf=!solves[0].dnf;save();renderStats();renderHistory();}};
+function show(view){
+  abortPress();
+  $("timerView").style.display=view==="timer"?"block":"none";
+  for(const v of ["solves","settings"])$(v+"View").classList.toggle("show",v===view);
+  for(const v of ["timer","solves","settings"])$(v+"Tab").classList.toggle("active",v===view);
+  if(view==="solves")renderHistory();
+}
+for(const v of ["timer","solves","settings"])$(v+"Tab").onclick=()=>show(v);
+$("holdTime").value=String(holdMs);
+$("holdTime").onchange=()=>{holdMs=+$("holdTime").value;try{localStorage.setItem("twist-hold",holdMs)}catch{}};
+$("clearHistory").onclick=()=>{if(confirm("Usunąć całą historię ułożeń?")){solves=[];save();renderStats();renderHistory()}};
+try{solves=JSON.parse(localStorage.getItem("twist-solves")||"[]")}catch{solves=[]}
+renderStats();renderHistory();generate();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(console.warn);</script>
+</body></html>
